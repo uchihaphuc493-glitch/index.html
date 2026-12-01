@@ -2336,7 +2336,7 @@ const _kill29=kill;kill=function(e){_kill29(e);const dm=DM29[e.t];if(dm&&Math.ra
 const MPCFG={apiKey:"AIzaSyBpo5FaLlsQFrzCG_5tp7duBy7DQkFV_Cs",authDomain:"realtime-database-62c20.firebaseapp.com",databaseURL:"https://realtime-database-62c20-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"realtime-database-62c20",appId:"1:687124614626:web:9721edd03673bea203bdbb"};/* ← DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY */
 const MP=(()=>{
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/firebase-',MAXP=5;
-let db,au,U=null,ready=0,room=null,isH=0,hostU=null,placed=0,pl={},tab='a',off=0,L=[],note='',rooms=null,fl={},rq={},on={},lb=null,px={},pE=[],ownE=null,chOpen=0,chT='r',msgs=[],lastC=0,hb=0,hostW=0;
+let db,au,U=null,ready=0,room=null,isH=0,hostU=null,placed=0,pl={},tab='a',off=0,L=[],note='',rooms=null,fl={},rq={},on={},lb=null,px={},pE=[],ownE=null,chOpen=0,chT='r',msgs=[],lastC=0,hb=0,hostW=0,gk={},OL=[],lastP='',lastPt=0,lastS='',lastSt=0;
 const gname=(()=>{let n='';try{n=localStorage.getItem('kmt_g')||''}catch(e){}if(!n){n='guest'+(10000+Math.random()*89999|0);try{localStorage.setItem('kmt_g',n)}catch(e){}}return n})();
 const el=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const cfgOk=()=>!!(MPCFG.apiKey&&MPCFG.databaseURL),now=()=>Date.now()+off,day=()=>new Date(now()+252e5).toISOString().slice(0,10);
@@ -2345,48 +2345,49 @@ const ld=s=>new Promise((o,r)=>{const t=document.createElement('script');t.src=s
 const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kmt|'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return'x'+h}};
 const R=p=>db.ref(p),TS=()=>firebase.database.ServerValue.TIMESTAMP,inG=()=>typeof P!='undefined'&&P&&S=='play';
 function listen(ref,ev,cb){ref.on(ev,cb);L.push([ref,ev,cb])}
-async function init(){if(ready)return 1;if(!cfgOk())return 0;try{for(const f of['app','auth','database'])await ld(SDK+f+'-compat.js');firebase.initializeApp(MPCFG);au=firebase.auth();db=firebase.database();R('.info/serverTimeOffset').on('value',s=>off=s.val()||0);au.onAuthStateChanged(onAuth);ready=1;return 1}catch(e){note='Không tải được Firebase (kiểm tra mạng).';return 0}}
+async function init(){if(ready)return 1;if(!cfgOk())return 0;try{for(const f of['app','auth','database'])await ld(SDK+f+'-compat.js');firebase.initializeApp(MPCFG);au=firebase.auth();db=firebase.database();au.getRedirectResult().catch(e=>{note='Đăng nhập thất bại: '+(e.code||e.message);ui()});R('.info/serverTimeOffset').on('value',s=>off=s.val()||0);au.onAuthStateChanged(onAuth);ready=1;return 1}catch(e){note='Không tải được Firebase (kiểm tra mạng).';return 0}}
 function onAuth(u){U=u;if(!u){ui();return}try{localStorage.setItem('kmt_li','1')}catch(e){}const code=u.uid.replace(/[^a-z0-9]/gi,'').slice(0,7).toUpperCase();R('users/'+u.uid).set({n:u.displayName||'Hero',c:code});R('codes/'+code).once('value').then(s=>{if(!s.exists())R('codes/'+code).set(u.uid)});const o=R('online/'+u.uid);o.set({n:nm(),r:0});o.onDisconnect().remove();
-listen(R('friends/'+u.uid),'value',s=>{fl=s.val()||{};watchF();ui()});listen(R('reqs/'+u.uid),'value',s=>{rq=s.val()||{};ui()});pushScore();ui()}
-function watchF(){for(const f in fl)if(!on[f]){on[f]={};R('online/'+f).on('value',s=>{on[f]=s.val()||{};ui()})}}
+baseL(u.uid);pushScore();ui()}
+function baseL(uid){listen(R('friends/'+uid),'value',s=>{fl=s.val()||{};watchF();ui()});listen(R('reqs/'+uid),'value',s=>{rq=s.val()||{};ui()});listen(R('chat/g').limitToLast(20),'child_added',s=>{if(gk[s.key])return;gk[s.key]=1;addMsg(s.val(),'g')})}
+function watchF(){for(const f in fl)if(!on[f]){on[f]={};const cb=s=>{on[f]=s.val()||{};ui()};R('online/'+f).on('value',cb);OL.push([f,cb])}}
 function pushScore(){if(!U||!inG())return;R('scores/'+U.uid).set({n:nm(),lv:P.lv|0,kt:P.kt|0,sc:(P.lv|0)*1e5+Math.min(P.kt|0,99999)})}
 /* ---- phòng ---- */
 function okP(){if(!U){note='Cần đăng nhập Google.';ui();return 0}if(!inG()){note='Hãy vào game (Chơi tiếp / Chơi mới) rồi bấm 🌐 để tạo hoặc vào phòng.';ui();return 0}return 1}
 async function create(){if(room||!okP())return;const n=(el('mpn').value||'').trim().slice(0,24)||nm()+"'s room",pw=el('mpt').value=='1'?el('mpw').value:'';if(el('mpt').value=='1'&&!pw){note='Hãy nhập mật khẩu phòng.';ui();return}
-const r=R('rooms').push();await r.set({host:U.uid,hn:nm(),name:n,pw:pw?await sha(pw):'',ts:TS(),w:CH2|0,m:{[U.uid]:1}});r.onDisconnect().remove();enter(r.key,U.uid,1)}
+const r=R('rooms').push();await r.set({host:U.uid,hn:nm(),name:n,pw:pw?await sha(pw):'',ts:TS(),w:CH2|0,m:{[U.uid]:1}});await R('roomData/'+r.key+'/h').set(U.uid);r.onDisconnect().remove();R('roomData/'+r.key).onDisconnect().remove();enter(r.key,U.uid,1)}
 async function join(id){if(room||!okP())return;const s=await R('rooms/'+id).once('value'),r=s.val();if(!r){note='Phòng không còn tồn tại.';return list()}
 if(r.pw){const pw=prompt('Mật khẩu phòng:');if(pw==null)return;if(await sha(pw)!=r.pw){note='Sai mật khẩu.';return ui()}}
 const t=await R('rooms/'+id+'/m').transaction(m=>{m=m||{};if(!m[U.uid]&&Object.keys(m).length>=MAXP)return;m[U.uid]=1;return m});if(!t.committed){note='Phòng đã đủ '+MAXP+' người.';return list()}enter(id,r.host,0)}
-function enter(id,h,host){room=id;isH=host;hostU=h;placed=0;pl={};msgs=msgs.filter(m=>m.c=='g');chT='r';note='';
-R('rooms/'+id+'/p/'+U.uid).onDisconnect().remove();if(!host)R('rooms/'+id+'/m/'+U.uid).onDisconnect().remove();R('online/'+U.uid).update({r:id});
-listen(R('rooms/'+id+'/p'),'value',s=>{const v=s.val()||{};const sg=Object.keys(v).join();for(const u in pl)if(!v[u])delete pl[u];for(const u in v){const q=v[u],o=pl[u]||(pl[u]={x:q.x,y:q.y});Object.assign(o,q);o.tx=q.x;o.ty=q.y}
+function enter(id,h,host){room=id;isH=host;lastP='';lastS='';hostU=h;placed=0;pl={};msgs=msgs.filter(m=>m.c=='g');chT='r';note='';
+R('roomData/'+id+'/p/'+U.uid).onDisconnect().remove();if(!host)R('rooms/'+id+'/m/'+U.uid).onDisconnect().remove();R('online/'+U.uid).update({r:id});
+listen(R('roomData/'+id+'/p'),'value',s=>{const v=s.val()||{};const sg=Object.keys(v).join();for(const u in pl)if(!v[u])delete pl[u];for(const u in v){const q=v[u],o=pl[u]||(pl[u]={x:q.x,y:q.y});Object.assign(o,q);o.tx=q.x;o.ty=q.y}
 const hp=pl[hostU];if(!isH&&!placed&&hp&&inG()&&loc=='w'&&hp.l=='w'&&hp.w==(CH2|0)){P.x=hp.x+16;P.y=hp.y;placed=1}if(sg!=enter.sg){enter.sg=sg;ui()}});
-listen(R('rooms/'+id+'/chat').limitToLast(20),'child_added',s=>addMsg(s.val(),'r'));
-if(host){listen(R('rooms/'+id+'/ev'),'child_added',s=>{const v=s.val();s.ref.remove();const e=LOCS.w&&LOCS.w.E&&LOCS.w.E[v.i];if(e&&!e.dead&&v.d>0&&v.d<5e3)hurt(e,v.d|0,0)});hb=setInterval(()=>R('rooms/'+id+'/ts').set(TS()),3e4)}
-else{listen(R('rooms/'+id+'/en'),'value',s=>snapIn(s.val()));listen(R('rooms/'+id+'/kv'),'child_added',s=>{const v=s.val();if(v&&typeof P!='undefined'&&P&&Math.hypot(P.x-v.x,P.y-v.y)<420&&loc=='w')kill({t:v.t,x:v.x,y:v.y,xp:v.xp|0,dead:0,bd:0});});listen(R('rooms/'+id),'value',s=>{if(!s.exists()&&room==id){leave(1);note='Chủ phòng đã thoát — phòng đã đóng.';ui()}})}
+listen(R('roomData/'+id+'/chat').limitToLast(20),'child_added',s=>addMsg(s.val(),'r'));
+if(host){listen(R('roomData/'+id+'/ev'),'child_added',s=>{const v=s.val();s.ref.remove();const e=LOCS.w&&LOCS.w.E&&LOCS.w.E[v.i];if(e&&!e.dead&&v.d>0&&v.d<5e3)hurt(e,v.d|0,0)});hb=setInterval(()=>R('rooms/'+id+'/ts').set(TS()),3e4)}
+else{listen(R('roomData/'+id+'/en'),'value',s=>snapIn(s.val()));listen(R('roomData/'+id+'/kv'),'child_added',s=>{const v=s.val();if(v&&typeof P!='undefined'&&P&&Math.hypot(P.x-v.x,P.y-v.y)<420&&loc=='w')kill({t:v.t,x:v.x,y:v.y,xp:v.xp|0,dead:0,bd:0});});listen(R('rooms/'+id+'/host'),'value',s=>{if(!s.exists()&&room==id){leave(1);note='Chủ phòng đã thoát — phòng đã đóng.';ui()}})}
 try{ft(P.x,P.y-20,'🌐 '+(host?'Đã tạo phòng':'Đã vào phòng'),'#9ef')}catch(e){}ui()}
 function leave(auto){if(!room)return;const id=room,h=isH;L.forEach(([r,e,c])=>r.off(e,c));L=L.filter(x=>0);clearInterval(hb);room=null;isH=0;pl={};
-if(db&&U){R('online/'+U.uid).update({r:0});if(h)R('rooms/'+id).remove();else{R('rooms/'+id+'/m/'+U.uid).remove();R('rooms/'+id+'/p/'+U.uid).remove()}}
+if(db&&U){R('online/'+U.uid).update({r:0});if(h){R('roomData/'+id).remove();R('rooms/'+id).remove()}else{R('rooms/'+id+'/m/'+U.uid).remove();R('roomData/'+id+'/p/'+U.uid).remove()}}
 if(ownE){LOCS.w.E=ownE;if(loc=='w')E=ownE;ownE=null;pE.length=0;px={}}
-listen(R('friends/'+U.uid),'value',s=>{fl=s.val()||{};watchF();ui()});listen(R('reqs/'+U.uid),'value',s=>{rq=s.val()||{};ui()});ui()}
+baseL(U.uid);ui()}
 async function list(){if(!db)return;const s=await R('rooms').orderByChild('ts').startAt(now()-9e4).limitToLast(30).once('value');rooms=[];s.forEach(c=>{rooms.push(Object.assign({id:c.key},c.val()))});rooms.reverse();ui()}
 /* ---- đồng bộ quái: chủ phòng gửi, khách nhận ---- */
-function sendSnap(){const WE=LOCS.w&&LOCS.w.E;if(!WE)return;const base={w:CH2|0,ts:TS()};if(loc!='w'){R('rooms/'+room+'/en').set(Object.assign(base,{a:1}));return}
+function sendSnap(){const WE=LOCS.w&&LOCS.w.E;if(!WE)return;const base={w:CH2|0,ts:TS()};if(loc!='w'){const t0=Date.now();if(lastS==='a'&&t0-lastSt<2e3)return;lastS='a';lastSt=t0;R('roomData/'+room+'/en').set(Object.assign(base,{a:1}));return}
 const ps=[[P.x,P.y]];for(const u in pl)if(u!=U.uid&&pl[u].l=='w')ps.push([pl[u].tx,pl[u].ty]);const o=[];for(let i=0;i<WE.length;i++){const e=WE[i];for(const q of ps)if(Math.abs(e.x-q[0])<340&&Math.abs(e.y-q[1])<340){o.push([i,e.x|0,e.y|0,e.hp|0,e.mh|0,e.t,e.v|0,e.z|0,e.dead?1:0,e.ht>0?1:0]);break}}
-R('rooms/'+room+'/en').set(Object.assign(base,{s:JSON.stringify(o)}))}
+const js=JSON.stringify(o),t1=Date.now();if(js===lastS&&t1-lastSt<2e3)return;lastS=js;lastSt=t1;R('roomData/'+room+'/en').set(Object.assign(base,{s:js}))}
 function snapIn(v){if(!v||v.a||!v.s||(v.w|0)!=(CH2|0))return;if(!ownE){ownE=LOCS.w.E;LOCS.w.E=pE;if(loc=='w')E=pE}pE.length=0;let a;try{a=JSON.parse(v.s)}catch(e){return}for(const r of a){const p=px[r[0]]||(px[r[0]]={net:1,id:r[0],ox:r[1],oy:r[2],xp:0,cdt:0,rt:0,wx:0,wy:0,wt:0,sl:0,bn:0,fz:0,bl:0,rc:1,enr:0});p.x=r[1];p.y=r[2];p.hp=r[3];p.mh=r[4];p.t=r[5];p.v=r[6];p.z=r[7];p.dead=r[8];p.ht=r[9]?.15:0;pE.push(p)}}
-function dmg(e,d){if(room&&!isH&&e.net)R('rooms/'+room+'/ev').push({i:e.id,d:d|0})}
-function onKill(e){if(!room||!isH)return;const WE=LOCS.w&&LOCS.w.E,i=WE?WE.indexOf(e):-1;if(i<0)return;const r=R('rooms/'+room+'/kv').push({t:e.t,x:e.x|0,y:e.y|0,xp:e.xp|0});setTimeout(()=>r.remove(),4e3)}
+function dmg(e,d){if(room&&!isH&&e.net)R('roomData/'+room+'/ev').push({i:e.id,d:d|0})}
+function onKill(e){if(!room||!isH)return;const WE=LOCS.w&&LOCS.w.E,i=WE?WE.indexOf(e):-1;if(i<0)return;const r=R('roomData/'+room+'/kv').push({t:e.t,x:e.x|0,y:e.y|0,xp:e.xp|0});setTimeout(()=>r.remove(),4e3)}
 function draw(D){if(!room||!U)return;for(const u in pl){const p=pl[u];if(u==U.uid||p.l!=loc||p.w!=(CH2|0)||p.tx==null)continue;p.x+=(p.tx-p.x)*.35;p.y+=(p.ty-p.y)*.35;D.push([p.y+15,()=>{try{const k='c'+PS[p.c][p.g],n=k+'_'+p.r,key=IM[n]&&IM[n].width?n:k,b=p.mv?-Math.abs(Math.sin(tm*14))*1.6:0;g.fillStyle='#0004';g.beginPath();g.ellipse(p.x+8,p.y+15,6,2.5,0,0,7);g.fill();spr(key,p.x+8,p.y+15+b,{fl:p.fx<0});g.font='bold 7px monospace';g.textAlign='center';g.lineWidth=2;g.strokeStyle='#000c';const t=(u==hostU?'👑 ':'')+p.n+' Lv'+p.lv;g.strokeText(t,p.x+8,p.y-10);g.fillStyle='#9fe8a8';g.fillText(t,p.x+8,p.y-10);g.fillStyle='#400';g.fillRect(p.x,p.y-7,16,2);g.fillStyle='#4c4';g.fillRect(p.x,p.y-7,16*Math.max(0,Math.min(1,p.hp/p.mh)),2)}catch(e){}}])}}
 /* ---- bạn bè ---- */
 async function addF(){const c=(el('mpf').value||'').trim().toUpperCase();if(!c)return;const s=await R('codes/'+c).once('value'),u=s.val();if(!u){note='Không tìm thấy mã bạn bè.';return ui()}if(u==U.uid){note='Đó là mã của bạn.';return ui()}if(fl[u]){note='Đã là bạn bè.';return ui()}await R('reqs/'+u+'/'+U.uid).set({n:nm()});note='Đã gửi lời mời kết bạn.';ui()}
-async function accF(f,y){const q=rq[f];await R('reqs/'+U.uid+'/'+f).remove();if(y&&q){await R('friends/'+U.uid+'/'+f).set({n:q.n});await R('friends/'+f+'/'+U.uid).set({n:nm()})}}
+async function accF(f,y){const q=rq[f];if(y&&q){await R('friends/'+U.uid+'/'+f).set({n:q.n});await R('friends/'+f+'/'+U.uid).set({n:nm()})}await R('reqs/'+U.uid+'/'+f).remove()}
 async function delF(f){if(!confirm('Xoá bạn này?'))return;await R('friends/'+U.uid+'/'+f).remove();await R('friends/'+f+'/'+U.uid).remove()}
 /* ---- bảng xếp hạng (cập nhật mỗi ngày, giờ VN) ---- */
 async function loadLb(){if(!db)return;lb=null;ui();pushScore();let s=await R('lb/cur').once('value'),v=s.val();if(!v||v.day!=day()){const q=await R('scores').orderByChild('sc').limitToLast(20).once('value'),rows=[];q.forEach(c=>{const x=c.val();rows.push({n:x.n,lv:x.lv,kt:x.kt})});rows.reverse();await R('lb/cur').transaction(c=>c&&c.day==day()?undefined:{day:day(),rows});s=await R('lb/cur').once('value');v=s.val()}lb=v||{day:day(),rows:[]};ui()}
 /* ---- chat ---- */
 function addMsg(m,c){if(!m||!m.t)return;msgs.push({n:m.n,t:m.t,c,at:Date.now()});if(msgs.length>60)msgs.shift();chat()}
-function say_(){const i=el('mpci'),t=i.value.trim().slice(0,120);if(!t||!U||Date.now()-lastC<900)return;if(typeof isBadName=='function'&&isBadName(t)){i.value='';return}lastC=Date.now();i.value='';const m={n:nm(),t,ts:TS()};if(chT=='r'&&room)R('rooms/'+room+'/chat').push(m);else R('chat/g').push(m)}
+function say_(){const i=el('mpci'),t=i.value.trim().slice(0,120);if(!t||!U||Date.now()-lastC<900)return;if(typeof isBadName=='function'&&isBadName(t)){i.value='';return}lastC=Date.now();i.value='';const m={n:nm(),t,ts:TS()};if(chT=='r'&&room)R('roomData/'+room+'/chat').push(m);else R('chat/g').push(m)}
 function chat(){const b=el('mpcl');if(!b)return;const t=Date.now(),a=msgs.filter(m=>m.c==chT&&(chOpen||t-m.at<12e3)).slice(-6);b.innerHTML=a.map(m=>'<div><b>'+esc(m.n)+':</b> '+esc(m.t)+'</div>').join('');b.scrollTop=1e9}
 function togChat(){chOpen=!chOpen;if(chOpen&&!room)chT='g';el('mpcb').style.display=chOpen?'flex':'none';chat();if(chOpen)el('mpci').focus()}
 function setCh(c){chT=c;chat();ui()}
@@ -2394,8 +2395,8 @@ function setCh(c){chT=c;chat();ui()}
 function open(t){if(!document.getElementById('mpp'))return;tab=t||(U?'r':'a');el('mpp').style.display='block';if(!ready)init().then(()=>{ui()});ui();if(tab=='r'&&db)list();if(tab=='l')loadLb()}
 function close(){el('mpp').style.display='none'}
 function setTab(t){tab=t;note='';ui();if(t=='r'&&db&&!room)list();if(t=='l')loadLb()}
-async function login(){if(!await init())return ui();const p=new firebase.auth.GoogleAuthProvider();try{await au.signInWithPopup(p)}catch(e){if(e&&/popup|operation-not-supported|web-storage/.test(e.code||''))au.signInWithRedirect(p);else{note='Đăng nhập thất bại: '+(e.code||e.message);ui()}}}
-function logout(){leave();if(U)R('online/'+U.uid).remove();for(const [r,e,c] of L)r.off(e,c);L=[];try{localStorage.removeItem('kmt_li')}catch(e){}au.signOut();fl={};rq={};tab='a'}
+async function login(){if(!await init())return ui();const p=new firebase.auth.GoogleAuthProvider();try{await au.signInWithPopup(p)}catch(e){const c=(e&&e.code)||'';if(/popup-closed-by-user|cancelled-popup-request/.test(c)){ui()}else if(/popup-blocked|operation-not-supported|web-storage/.test(c))au.signInWithRedirect(p);else{note='Đăng nhập thất bại: '+(c||e.message);ui()}}}
+function logout(){leave();if(U)R('online/'+U.uid).remove();for(const [r,e,c] of L)r.off(e,c);L=[];try{localStorage.removeItem('kmt_li')}catch(e){}OL.forEach(([f,cb])=>R('online/'+f).off('value',cb));OL=[];on={};gk={};au.signOut();fl={};rq={};tab='a'}
 function ui(){const p=el('mpp');if(!p||p.style.display!='block')return;const T=(k,n)=>`<button class="mpt${tab==k?' on':''}" onclick="MP.tab('${k}')">${n}</button>`;let b='';
 if(tab=='a'){if(!cfgOk())b='<p><b>Chưa cấu hình Firebase.</b> Mở file game, tìm <code>MPCFG</code> và dán cấu hình Firebase của bạn vào (xem hướng dẫn kèm theo).</p><p>Hiện tại bạn chơi ở <b>chế độ khách</b>: '+esc(gname)+' (chỉ chơi một mình).</p>';
 else if(!U)b='<p>Bạn đang ở <b>chế độ khách</b>: <b>'+esc(gname)+'</b></p><p>Khách chỉ chơi một mình. Đăng nhập Google để chơi nhiều người, kết bạn, chat và lên bảng xếp hạng.</p><button class="wd" style="width:100%" onclick="MP.login()">🔐 Đăng nhập bằng Google</button>';
@@ -2413,7 +2414,7 @@ const w=el('w'),mk=(h)=>{const d=document.createElement('div');d.innerHTML=h;whi
 mk('<div id="mpp"></div><button id="mpb" class="ib" style="top:calc(116px + env(safe-area-inset-top,0px))" onclick="MP.open()">🌐</button><button id="mpcc" class="ib" style="top:calc(162px + env(safe-area-inset-top,0px))" onclick="MP.togChat()">💬</button><div id="mpl"><div id="mpcl"></div><div id="mpcb"><button onclick="MP.setCh(\'r\')">Phòng</button><button onclick="MP.setCh(\'g\')">Chung</button><input id="mpci" maxlength="120" placeholder="Chat..."><button onclick="MP.send()">➤</button></div></div>');
 w.addEventListener('keydown',e=>{if(e.target&&/^(INPUT|SELECT)$/.test(e.target.tagName)){e.stopPropagation();if(e.key=='Enter'&&e.target.id=='mpci')say_()}},true);w.addEventListener('keyup',e=>{if(e.target&&/^(INPUT|SELECT)$/.test(e.target.tagName))e.stopPropagation()},true);
 ['pointerdown','touchstart'].forEach(n=>el('mpp').addEventListener(n,e=>e.stopPropagation()));
-setInterval(()=>{if(room&&U&&inG()){R('rooms/'+room+'/p/'+U.uid).set({x:P.x|0,y:P.y|0,fx:P.fx,fy:P.fy,mv:P.mv?1:0,c:P.cls,g:P.g,r:P.race,l:loc,w:CH2|0,lv:P.lv|0,n:nm(),hp:P.hp|0,mh:mhp()});if(isH)sendSnap()}},150);
+setInterval(()=>{if(room&&U&&inG()){const o_={x:P.x|0,y:P.y|0,fx:P.fx,fy:P.fy,mv:P.mv?1:0,c:P.cls,g:P.g,r:P.race,l:loc,w:CH2|0,lv:P.lv|0,n:nm(),hp:P.hp|0,mh:mhp()},j_=JSON.stringify(o_),t_=Date.now();if(j_!==lastP||t_-lastPt>8e3){lastP=j_;lastPt=t_;R('roomData/'+room+'/p/'+U.uid).set(o_)}if(isH)sendSnap()}},250);
 setInterval(()=>{const pl_=typeof S!='undefined'&&S=='play'&&!(typeof dl!='undefined'&&dl);el('mpb').style.display=pl_?'flex':'none';el('mpcc').style.display=pl_&&U?'flex':'none';el('mpl').style.display=pl_&&U?'flex':'none';if(!pl_&&chOpen)togChat();chat()},400);
 setInterval(pushScore,6e4);try{if(cfgOk()&&localStorage.getItem('kmt_li')=='1')init()}catch(e){}
 return{open,close,tab:setTab,login,logout,create,join,leave,list,addF,acc:accF,delF,togChat,setCh,send:say_,dmg,onKill,draw,get sync(){return!!room&&!isH&&!!ownE}};
